@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import SEO from "@/components/seo";
+import doctorPhoto from "@assets/WhatsApp_Image_2026-02-12_at_17.22.44_1770917190374.jpeg";
 import {
   Phone,
   MapPin,
@@ -215,7 +216,7 @@ export default function Home() {
             <div className="relative">
               <div className="rounded-md overflow-hidden">
                 <img
-                  src="/images/doctor-portrait.png"
+                  src={doctorPhoto}
                   alt="Dr. Amarjit Singh"
                   className="w-full max-w-sm mx-auto object-cover rounded-md"
                 />
