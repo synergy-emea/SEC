@@ -6,6 +6,13 @@ import SEO from "@/components/seo";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Phone,
   MapPin,
   Clock,
@@ -136,16 +143,42 @@ export default function Contact() {
                     <>
                       <h3 className="font-semibold text-foreground mb-4">Send Us a Message</h3>
                       <form onSubmit={handleSubmit} className="space-y-4" data-testid="form-contact">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr_1fr] gap-4">
                           <div className="space-y-2">
-                            <Label htmlFor="contact-name">Your Name *</Label>
+                            <Label htmlFor="contact-title">Title *</Label>
+                            <Select required>
+                              <SelectTrigger data-testid="select-trigger-contact-title">
+                                <SelectValue placeholder="Title" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Mr.">Mr.</SelectItem>
+                                <SelectItem value="Mrs.">Mrs.</SelectItem>
+                                <SelectItem value="Ms.">Ms.</SelectItem>
+                                <SelectItem value="Dr.">Dr.</SelectItem>
+                                <SelectItem value="S.">S.</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="contact-firstname">First Name *</Label>
                             <Input
-                              id="contact-name"
-                              placeholder="Full name"
+                              id="contact-firstname"
+                              placeholder="First name"
                               required
-                              data-testid="input-contact-name"
+                              data-testid="input-contact-firstname"
                             />
                           </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="contact-lastname">Last Name *</Label>
+                            <Input
+                              id="contact-lastname"
+                              placeholder="Last name"
+                              required
+                              data-testid="input-contact-lastname"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <Label htmlFor="contact-phone">Phone *</Label>
                             <Input

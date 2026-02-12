@@ -87,16 +87,42 @@ export default function BookAppointment() {
               <Card>
                 <CardContent className="p-6">
                   <form onSubmit={handleSubmit} className="space-y-5" data-testid="form-booking">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr_1fr] gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="name">Patient Name *</Label>
+                        <Label htmlFor="title">Title *</Label>
+                        <Select required>
+                          <SelectTrigger data-testid="select-trigger-title">
+                            <SelectValue placeholder="Title" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Mr.">Mr.</SelectItem>
+                            <SelectItem value="Mrs.">Mrs.</SelectItem>
+                            <SelectItem value="Ms.">Ms.</SelectItem>
+                            <SelectItem value="Dr.">Dr.</SelectItem>
+                            <SelectItem value="S.">S.</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="firstname">First Name *</Label>
                         <Input
-                          id="name"
-                          placeholder="Full name"
+                          id="firstname"
+                          placeholder="First name"
                           required
-                          data-testid="input-patient-name"
+                          data-testid="input-patient-firstname"
                         />
                       </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="lastname">Last Name *</Label>
+                        <Input
+                          id="lastname"
+                          placeholder="Last name"
+                          required
+                          data-testid="input-patient-lastname"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="phone">Phone Number *</Label>
                         <Input
