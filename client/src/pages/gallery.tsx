@@ -2,8 +2,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import SEO from "@/components/seo";
 import { useQuery } from "@tanstack/react-query";
 import type { GalleryItem } from "@shared/schema";
-import { Camera, Play, ImageIcon } from "lucide-react";
+import { Camera, Play, ImageIcon, Youtube } from "lucide-react";
 import { useState } from "react";
+
+function extractYoutubeId(url: string): string | null {
+  const match = url.match(
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/
+  );
+  return match ? match[1] : null;
+}
 
 export default function Gallery() {
   const { data: items, isLoading } = useQuery<GalleryItem[]>({
@@ -90,94 +97,126 @@ export default function Gallery() {
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredItems?.map((item) => (
-                  <Card
-                    key={item.id}
-                    className="overflow-visible cursor-pointer hover-elevate"
-                    onClick={() => setLightboxItem(item)}
-                    data-testid={`card-gallery-${item.id}`}
-                  >
-                    <div className="relative aspect-video overflow-hidden rounded-t-md">
-                      {item.mediaType.startsWith("video/") ? (
-                        <>
-                          <video
-                            src={item.objectPath}
-                            className="w-full h-full object-cover"
-                            muted
-                            preload="metadata"
-                          />
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                            <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center">
-                              <Play className="w-5 h-5 text-foreground ml-0.5" />
+                {filteredItems?.map((item) => {
+                  const isYoutube = item.mediaType === "youtube" && item.youtubeUrl;
+                  const ytId = isYoutube ? extractYoutubeId(item.youtubeUrl!) : null;
+
+                  return (
+                    <Card
+                      key={item.id}
+                      className="overflow-visible cursor-pointer hover-elevate"
+                      onClick={() => setLightboxItem(item)}
+                      data-testid={`card-gallery-${item.id}`}
+                    >
+                      <div className="relative aspect-video overflow-hidden rounded-t-md">
+                        {isYoutube && ytId ? (
+                          <>
+                            <img
+                              src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`}
+                              alt={item.caption || item.treatmentName}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                              <div className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center">
+                                <Play className="w-5 h-5 text-white ml-0.5 fill-white" />
+                              </div>
                             </div>
-                          </div>
-                        </>
-                      ) : (
-                        <img
-                          src={item.objectPath}
-                          alt={item.caption || item.treatmentName}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
-                    </div>
-                    <CardContent className="p-3">
-                      <p className="text-xs font-medium text-primary mb-0.5">{item.treatmentName}</p>
-                      {item.caption && (
-                        <p className="text-sm text-muted-foreground">{item.caption}</p>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
+                          </>
+                        ) : item.mediaType.startsWith("video/") ? (
+                          <>
+                            <video
+                              src={item.objectPath || ""}
+                              className="w-full h-full object-cover"
+                              muted
+                              preload="metadata"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                              <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center">
+                                <Play className="w-5 h-5 text-foreground ml-0.5" />
+                              </div>
+                            </div>
+                          </>
+                        ) : (
+                          <img
+                            src={item.objectPath || ""}
+                            alt={item.caption || item.treatmentName}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                      </div>
+                      <CardContent className="p-3">
+                        <p className="text-xs font-medium text-primary mb-0.5">{item.treatmentName}</p>
+                        {item.caption && (
+                          <p className="text-sm text-muted-foreground">{item.caption}</p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             </>
           )}
         </div>
       </section>
 
-      {lightboxItem && (
-        <div
-          className="fixed inset-0 z-[1000] bg-black/80 flex items-center justify-center p-4"
-          onClick={() => setLightboxItem(null)}
-          data-testid="lightbox-overlay"
-        >
+      {lightboxItem && (() => {
+        const isYt = lightboxItem.mediaType === "youtube" && lightboxItem.youtubeUrl;
+        const lightboxYtId = isYt ? extractYoutubeId(lightboxItem.youtubeUrl!) : null;
+
+        return (
           <div
-            className="max-w-4xl w-full max-h-[90vh] flex flex-col"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[1000] bg-black/80 flex items-center justify-center p-4"
+            onClick={() => setLightboxItem(null)}
+            data-testid="lightbox-overlay"
           >
-            <div className="relative bg-black rounded-md overflow-hidden">
-              {lightboxItem.mediaType.startsWith("video/") ? (
-                <video
-                  src={lightboxItem.objectPath}
-                  className="w-full max-h-[75vh] object-contain"
-                  controls
-                  autoPlay
-                  data-testid="lightbox-video"
-                />
-              ) : (
-                <img
-                  src={lightboxItem.objectPath}
-                  alt={lightboxItem.caption || lightboxItem.treatmentName}
-                  className="w-full max-h-[75vh] object-contain"
-                  data-testid="lightbox-image"
-                />
-              )}
-            </div>
-            <div className="mt-3 text-center">
-              <p className="text-white font-medium">{lightboxItem.treatmentName}</p>
-              {lightboxItem.caption && (
-                <p className="text-white/70 text-sm mt-1">{lightboxItem.caption}</p>
-              )}
-            </div>
-            <button
-              className="absolute top-4 right-4 text-white/80 hover:text-white text-3xl font-light leading-none"
-              onClick={() => setLightboxItem(null)}
-              data-testid="button-close-lightbox"
+            <div
+              className="max-w-4xl w-full max-h-[90vh] flex flex-col relative"
+              onClick={(e) => e.stopPropagation()}
             >
-              &times;
-            </button>
+              <div className="relative bg-black rounded-md overflow-hidden">
+                {isYt && lightboxYtId ? (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${lightboxYtId}?autoplay=1`}
+                    className="w-full aspect-video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title={lightboxItem.caption || lightboxItem.treatmentName}
+                    data-testid="lightbox-youtube"
+                  />
+                ) : lightboxItem.mediaType.startsWith("video/") ? (
+                  <video
+                    src={lightboxItem.objectPath || ""}
+                    className="w-full max-h-[75vh] object-contain"
+                    controls
+                    autoPlay
+                    data-testid="lightbox-video"
+                  />
+                ) : (
+                  <img
+                    src={lightboxItem.objectPath || ""}
+                    alt={lightboxItem.caption || lightboxItem.treatmentName}
+                    className="w-full max-h-[75vh] object-contain"
+                    data-testid="lightbox-image"
+                  />
+                )}
+              </div>
+              <div className="mt-3 text-center">
+                <p className="text-white font-medium">{lightboxItem.treatmentName}</p>
+                {lightboxItem.caption && (
+                  <p className="text-white/70 text-sm mt-1">{lightboxItem.caption}</p>
+                )}
+              </div>
+              <button
+                className="absolute top-4 right-4 text-white/80 hover:text-white text-3xl font-light leading-none"
+                onClick={() => setLightboxItem(null)}
+                data-testid="button-close-lightbox"
+              >
+                &times;
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

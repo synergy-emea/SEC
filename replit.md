@@ -45,7 +45,7 @@ Preferred communication style: Simple, everyday language.
 2. **Storage interface pattern** — `IStorage` abstracts data access, making it easy to swap between in-memory storage (for development) and database-backed storage
 3. **No authentication currently implemented** — admin routes (/admin/*) are unprotected as this is a mockup
 4. **Patient reviews workflow** — patients submit reviews via /submit-review, admins manage via /admin/reviews (approve/hide/delete), approved reviews display on home page
-5. **Gallery with cloud storage** — admin uploads media via /admin/gallery using Replit Object Storage (presigned URL flow), public gallery at /gallery with treatment filters and lightbox
+5. **Gallery with cloud storage and YouTube** — admin uploads media via /admin/gallery using Replit Object Storage (presigned URL flow) or YouTube links, public gallery at /gallery with treatment filters, lightbox, and embedded YouTube player
 6. **Forms are client-side only** — the appointment booking and contact forms show confirmation messages without actually submitting to the server
 
 # External Dependencies

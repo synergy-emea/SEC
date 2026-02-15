@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import SEO from "@/components/seo";
-import { Shield, Upload, Trash2, Play, Loader2, ImageIcon } from "lucide-react";
+import { Shield, Upload, Trash2, Play, Loader2, ImageIcon, Link2, Youtube } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -31,13 +31,26 @@ const treatmentOptions = [
   "Other",
 ];
 
+function extractYoutubeId(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+  ];
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+  return null;
+}
+
 export default function AdminGallery() {
   const { toast } = useToast();
+  const [uploadMode, setUploadMode] = useState<"file" | "youtube">("file");
   const [treatmentName, setTreatmentName] = useState("");
   const [customTreatment, setCustomTreatment] = useState("");
   const [caption, setCaption] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [youtubeUrl, setYoutubeUrl] = useState("");
 
   const { data: items, isLoading } = useQuery<GalleryItem[]>({
     queryKey: ["/api/gallery"],
@@ -50,7 +63,7 @@ export default function AdminGallery() {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: { treatmentName: string; caption: string; mediaType: string; objectPath: string }) => {
+    mutationFn: async (data: { treatmentName: string; caption: string; mediaType: string; objectPath?: string; youtubeUrl?: string }) => {
       await apiRequest("POST", "/api/admin/gallery", data);
     },
     onSuccess: () => {
@@ -61,6 +74,7 @@ export default function AdminGallery() {
       setCaption("");
       setSelectedFile(null);
       setPreviewUrl(null);
+      setYoutubeUrl("");
     },
     onError: () => {
       toast({ title: "Failed to save gallery item.", variant: "destructive" });
@@ -102,23 +116,37 @@ export default function AdminGallery() {
       toast({ title: "Please select or enter a treatment name.", variant: "destructive" });
       return;
     }
-    if (!selectedFile) {
-      toast({ title: "Please select a file to upload.", variant: "destructive" });
-      return;
+
+    if (uploadMode === "youtube") {
+      const videoId = extractYoutubeId(youtubeUrl);
+      if (!videoId) {
+        toast({ title: "Please enter a valid YouTube URL.", variant: "destructive" });
+        return;
+      }
+      createMutation.mutate({
+        treatmentName: finalTreatmentName,
+        caption,
+        mediaType: "youtube",
+        youtubeUrl: youtubeUrl,
+      });
+    } else {
+      if (!selectedFile) {
+        toast({ title: "Please select a file to upload.", variant: "destructive" });
+        return;
+      }
+      const uploadResult = await uploadFile(selectedFile);
+      if (!uploadResult) return;
+      createMutation.mutate({
+        treatmentName: finalTreatmentName,
+        caption,
+        mediaType: selectedFile.type,
+        objectPath: uploadResult.objectPath,
+      });
     }
-
-    const uploadResult = await uploadFile(selectedFile);
-    if (!uploadResult) return;
-
-    createMutation.mutate({
-      treatmentName: finalTreatmentName,
-      caption,
-      mediaType: selectedFile.type,
-      objectPath: uploadResult.objectPath,
-    });
   };
 
   const isBusy = isUploading || createMutation.isPending;
+  const youtubeVideoId = youtubeUrl ? extractYoutubeId(youtubeUrl) : null;
 
   const groupedItems = items?.reduce<Record<string, GalleryItem[]>>((acc, item) => {
     if (!acc[item.treatmentName]) acc[item.treatmentName] = [];
@@ -190,20 +218,61 @@ export default function AdminGallery() {
               </div>
 
               <div className="mb-4">
-                <Label htmlFor="file" className="mb-1.5 block text-sm">Photo or Video</Label>
-                <Input
-                  id="file"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-                  onChange={handleFileSelect}
-                  data-testid="input-file"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Accepted: JPEG, PNG, WebP, MP4, WebM. Max 50MB.
-                </p>
+                <Label className="mb-1.5 block text-sm">Media Source</Label>
+                <div className="flex gap-2 mb-3">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={uploadMode === "file" ? "default" : "outline"}
+                    onClick={() => setUploadMode("file")}
+                    data-testid="button-mode-file"
+                    className="toggle-elevate"
+                  >
+                    <Upload className="w-3.5 h-3.5 mr-1.5" />
+                    Upload File
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={uploadMode === "youtube" ? "default" : "outline"}
+                    onClick={() => setUploadMode("youtube")}
+                    data-testid="button-mode-youtube"
+                    className="toggle-elevate"
+                  >
+                    <Youtube className="w-3.5 h-3.5 mr-1.5" />
+                    YouTube Link
+                  </Button>
+                </div>
+
+                {uploadMode === "file" ? (
+                  <>
+                    <Input
+                      id="file"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+                      onChange={handleFileSelect}
+                      data-testid="input-file"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Accepted: JPEG, PNG, WebP, MP4, WebM. Max 50MB.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <Input
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value={youtubeUrl}
+                      onChange={(e) => setYoutubeUrl(e.target.value)}
+                      data-testid="input-youtube-url"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Paste a YouTube video URL (e.g. youtube.com/watch?v=... or youtu.be/...)
+                    </p>
+                  </>
+                )}
               </div>
 
-              {previewUrl && selectedFile && (
+              {uploadMode === "file" && previewUrl && selectedFile && (
                 <div className="mb-4 rounded-md overflow-hidden border bg-card max-w-xs">
                   {selectedFile.type.startsWith("video/") ? (
                     <video src={previewUrl} className="w-full aspect-video object-cover" controls muted />
@@ -213,9 +282,21 @@ export default function AdminGallery() {
                 </div>
               )}
 
+              {uploadMode === "youtube" && youtubeVideoId && (
+                <div className="mb-4 rounded-md overflow-hidden border bg-card max-w-sm">
+                  <iframe
+                    src={`https://www.youtube.com/embed/${youtubeVideoId}`}
+                    className="w-full aspect-video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    title="YouTube preview"
+                  />
+                </div>
+              )}
+
               <Button
                 onClick={handleSubmit}
-                disabled={isBusy || !selectedFile || (!treatmentName || (treatmentName === "Other" && !customTreatment))}
+                disabled={isBusy || (!treatmentName || (treatmentName === "Other" && !customTreatment)) || (uploadMode === "file" ? !selectedFile : !youtubeVideoId)}
                 data-testid="button-upload-gallery"
               >
                 {isBusy ? (
@@ -258,15 +339,29 @@ export default function AdminGallery() {
                     {treatmentItems.map((item) => (
                       <Card key={item.id} className="overflow-visible" data-testid={`card-admin-gallery-${item.id}`}>
                         <div className="relative aspect-video overflow-hidden rounded-t-md">
-                          {item.mediaType.startsWith("video/") ? (
+                          {item.mediaType === "youtube" && item.youtubeUrl ? (() => {
+                            const vid = extractYoutubeId(item.youtubeUrl);
+                            return vid ? (
+                              <img
+                                src={`https://img.youtube.com/vi/${vid}/mqdefault.jpg`}
+                                alt={item.caption || item.treatmentName}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : null;
+                          })() : item.mediaType.startsWith("video/") ? (
                             <>
-                              <video src={item.objectPath} className="w-full h-full object-cover" muted preload="metadata" />
+                              <video src={item.objectPath || ""} className="w-full h-full object-cover" muted preload="metadata" />
                               <div className="absolute inset-0 flex items-center justify-center bg-black/20">
                                 <Play className="w-6 h-6 text-white" />
                               </div>
                             </>
                           ) : (
-                            <img src={item.objectPath} alt={item.caption || item.treatmentName} className="w-full h-full object-cover" />
+                            <img src={item.objectPath || ""} alt={item.caption || item.treatmentName} className="w-full h-full object-cover" />
+                          )}
+                          {item.mediaType === "youtube" && (
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                              <Youtube className="w-6 h-6 text-red-500" />
+                            </div>
                           )}
                         </div>
                         <CardContent className="p-2">
