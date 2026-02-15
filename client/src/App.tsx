@@ -13,6 +13,8 @@ import BookAppointment from "@/pages/book-appointment";
 import Contact from "@/pages/contact";
 import SubmitReview from "@/pages/submit-review";
 import AdminReviews from "@/pages/admin-reviews";
+import Gallery from "@/pages/gallery";
+import AdminGallery from "@/pages/admin-gallery";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,11 +24,13 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/doctor" component={Doctor} />
         <Route path="/services" component={Services} />
+        <Route path="/gallery" component={Gallery} />
         <Route path="/patient-info" component={PatientInfo} />
         <Route path="/book-appointment" component={BookAppointment} />
         <Route path="/contact" component={Contact} />
         <Route path="/submit-review" component={SubmitReview} />
         <Route path="/admin/reviews" component={AdminReviews} />
+        <Route path="/admin/gallery" component={AdminGallery} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

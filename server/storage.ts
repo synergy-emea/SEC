@@ -1,6 +1,6 @@
-import { type User, type InsertUser, type Review, type InsertReview, reviews } from "@shared/schema";
+import { type User, type InsertUser, type Review, type InsertReview, reviews, type GalleryItem, type InsertGalleryItem, galleryItems } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, asc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -15,6 +15,11 @@ export interface IStorage {
   hideReview(id: string): Promise<Review | undefined>;
   unhideReview(id: string): Promise<Review | undefined>;
   deleteReview(id: string): Promise<void>;
+  createGalleryItem(item: InsertGalleryItem): Promise<GalleryItem>;
+  getAllGalleryItems(): Promise<GalleryItem[]>;
+  getGalleryItem(id: string): Promise<GalleryItem | undefined>;
+  updateGalleryItem(id: string, data: Partial<InsertGalleryItem>): Promise<GalleryItem | undefined>;
+  deleteGalleryItem(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -85,6 +90,29 @@ export class DatabaseStorage implements IStorage {
 
   async deleteReview(id: string): Promise<void> {
     await db.delete(reviews).where(eq(reviews.id, id));
+  }
+
+  async createGalleryItem(item: InsertGalleryItem): Promise<GalleryItem> {
+    const [created] = await db.insert(galleryItems).values(item).returning();
+    return created;
+  }
+
+  async getAllGalleryItems(): Promise<GalleryItem[]> {
+    return db.select().from(galleryItems).orderBy(asc(galleryItems.sortOrder), desc(galleryItems.createdAt));
+  }
+
+  async getGalleryItem(id: string): Promise<GalleryItem | undefined> {
+    const [item] = await db.select().from(galleryItems).where(eq(galleryItems.id, id));
+    return item;
+  }
+
+  async updateGalleryItem(id: string, data: Partial<InsertGalleryItem>): Promise<GalleryItem | undefined> {
+    const [updated] = await db.update(galleryItems).set(data).where(eq(galleryItems.id, id)).returning();
+    return updated;
+  }
+
+  async deleteGalleryItem(id: string): Promise<void> {
+    await db.delete(galleryItems).where(eq(galleryItems.id, id));
   }
 }
 
