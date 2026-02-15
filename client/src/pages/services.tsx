@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import SEO from "@/components/seo";
+import cataractSurgeryImg from "@assets/Cataract_Surgery_1771170859482.jpeg";
 import {
   Eye,
   Scan,
@@ -27,6 +28,8 @@ const serviceCategories = [
         whoIsItFor: "Adults (typically 50+) experiencing cloudy or blurred vision, glare sensitivity, or faded colours.",
         symptoms: ["Blurred or hazy vision", "Increased glare from lights", "Difficulty reading or driving at night", "Fading of colours"],
         whatToExpect: "A brief outpatient procedure under local anaesthesia. Most patients notice improved vision within days.",
+        image: cataractSurgeryImg,
+        imageAlt: "Patients recovering after successful cataract surgery at Singh's Eye Centre",
       },
       {
         icon: Scan,
@@ -172,6 +175,19 @@ export default function Services() {
                         <p className="text-sm text-muted-foreground leading-relaxed">{service.whatToExpect}</p>
                       </div>
                     </div>
+
+                    {"image" in service && service.image && (
+                      <div className="mt-5 pl-0 md:pl-14">
+                        <div className="rounded-md overflow-hidden">
+                          <img
+                            src={service.image}
+                            alt={("imageAlt" in service && service.imageAlt) || service.title}
+                            className="w-full max-h-72 object-cover rounded-md"
+                            data-testid={`img-service-${service.title.toLowerCase().replace(/\s/g, "-")}`}
+                          />
+                        </div>
+                      </div>
+                    )}
 
                     <div className="mt-5 pl-0 md:pl-14 flex flex-wrap gap-3">
                       <Link href="/book-appointment">
