@@ -183,6 +183,12 @@ function Footer() {
                 Manage Gallery
               </span>
             </Link>
+            <span className="text-xs text-muted-foreground">|</span>
+            <Link href="/admin/appointments">
+              <span className="text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer" data-testid="link-admin-appointments">
+                View Appointments
+              </span>
+            </Link>
           </div>
           <p className="text-xs text-muted-foreground text-center">
             &copy; {new Date().getFullYear()} Singh's Eye Centre. All rights reserved.

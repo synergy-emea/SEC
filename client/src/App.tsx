@@ -15,6 +15,7 @@ import SubmitReview from "@/pages/submit-review";
 import AdminReviews from "@/pages/admin-reviews";
 import Gallery from "@/pages/gallery";
 import AdminGallery from "@/pages/admin-gallery";
+import AdminAppointments from "@/pages/admin-appointments";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -31,6 +32,7 @@ function Router() {
         <Route path="/submit-review" component={SubmitReview} />
         <Route path="/admin/reviews" component={AdminReviews} />
         <Route path="/admin/gallery" component={AdminGallery} />
+        <Route path="/admin/appointments" component={AdminAppointments} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

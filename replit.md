@@ -46,7 +46,8 @@ Preferred communication style: Simple, everyday language.
 3. **No authentication currently implemented** — admin routes (/admin/*) are unprotected as this is a mockup
 4. **Patient reviews workflow** — patients submit reviews via /submit-review, admins manage via /admin/reviews (approve/hide/delete), approved reviews display on home page
 5. **Gallery with cloud storage and YouTube** — admin uploads media via /admin/gallery using Replit Object Storage (presigned URL flow) or YouTube links, public gallery at /gallery with treatment filters, lightbox, and embedded YouTube player
-6. **Forms are client-side only** — the appointment booking and contact forms show confirmation messages without actually submitting to the server
+6. **Appointment booking with database** — patients submit appointments via /book-appointment, data saved to PostgreSQL `appointments` table, admin views all bookings at /admin/appointments. Email notification to singhdramarjit@yahoo.com is not yet configured (requires Resend API key or similar email service). The `emailSent` field and `markAppointmentEmailSent` storage method are ready for when email is enabled.
+7. **Contact form is client-side only** — the contact form shows a confirmation message without submitting to the server
 
 # External Dependencies
 

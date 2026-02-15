@@ -1,4 +1,8 @@
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -13,20 +17,75 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import {
   CalendarCheck,
   Phone,
   Clock,
   MapPin,
   CheckCircle,
   Eye,
+  Loader2,
 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { insertAppointmentSchema } from "@shared/schema";
+
+const bookingFormSchema = insertAppointmentSchema.extend({
+  title: z.string().min(1, "Please select a title"),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  phone: z.string().min(10, "Please enter a valid phone number"),
+  visitType: z.string().min(1, "Please select a visit type"),
+  preferredDate: z.string().min(1, "Please select a preferred date"),
+});
+
+type BookingFormValues = z.infer<typeof bookingFormSchema>;
 
 export default function BookAppointment() {
   const [submitted, setSubmitted] = useState(false);
+  const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
+  const form = useForm<BookingFormValues>({
+    resolver: zodResolver(bookingFormSchema),
+    defaultValues: {
+      title: "",
+      firstName: "",
+      lastName: "",
+      phone: "",
+      email: "",
+      visitType: "",
+      preferredDate: "",
+      preferredTime: "",
+      notes: "",
+    },
+  });
+
+  const mutation = useMutation({
+    mutationFn: async (data: BookingFormValues) => {
+      const res = await apiRequest("POST", "/api/appointments", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      setSubmitted(true);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Booking Failed",
+        description: error.message || "Something went wrong. Please try again or call us directly.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: BookingFormValues) => {
+    mutation.mutate(data);
   };
 
   if (submitted) {
@@ -41,8 +100,9 @@ export default function BookAppointment() {
               Appointment Request Received
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              Thank you for choosing Singh's Eye Centre. Our team will contact you shortly to
-              confirm your appointment. You will receive a call on your provided phone number.
+              Thank you for choosing Singh's Eye Centre. Your appointment request has been
+              saved successfully. Our team will contact you shortly to confirm your appointment.
+              You will receive a call on your provided phone number.
             </p>
             <div className="text-sm text-muted-foreground mb-6">
               <p className="font-medium text-foreground mb-1">Need immediate assistance?</p>
@@ -50,7 +110,14 @@ export default function BookAppointment() {
                 Call us at 98723-02228
               </a>
             </div>
-            <Button onClick={() => setSubmitted(false)} variant="outline" data-testid="button-book-another">
+            <Button
+              onClick={() => {
+                setSubmitted(false);
+                form.reset();
+              }}
+              variant="outline"
+              data-testid="button-book-another"
+            >
               Book Another Appointment
             </Button>
           </CardContent>
@@ -86,131 +153,204 @@ export default function BookAppointment() {
             <div className="lg:col-span-2">
               <Card>
                 <CardContent className="p-6">
-                  <form onSubmit={handleSubmit} className="space-y-5" data-testid="form-booking">
-                    <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr_1fr] gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="title">Title *</Label>
-                        <Select required>
-                          <SelectTrigger data-testid="select-trigger-title">
-                            <SelectValue placeholder="Title" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="Mr.">Mr.</SelectItem>
-                            <SelectItem value="Mrs.">Mrs.</SelectItem>
-                            <SelectItem value="Ms.">Ms.</SelectItem>
-                            <SelectItem value="Dr.">Dr.</SelectItem>
-                            <SelectItem value="S.">S.</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="firstname">First Name *</Label>
-                        <Input
-                          id="firstname"
-                          placeholder="First name"
-                          required
-                          data-testid="input-patient-firstname"
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" data-testid="form-booking">
+                      <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr_1fr] gap-4">
+                        <FormField
+                          control={form.control}
+                          name="title"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Title *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger data-testid="select-trigger-title">
+                                    <SelectValue placeholder="Title" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="Mr.">Mr.</SelectItem>
+                                  <SelectItem value="Mrs.">Mrs.</SelectItem>
+                                  <SelectItem value="Ms.">Ms.</SelectItem>
+                                  <SelectItem value="Dr.">Dr.</SelectItem>
+                                  <SelectItem value="S.">S.</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="firstName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>First Name *</FormLabel>
+                              <FormControl>
+                                <Input placeholder="First name" data-testid="input-patient-firstname" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="lastName"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Last Name *</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Last name" data-testid="input-patient-lastname" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="lastname">Last Name *</Label>
-                        <Input
-                          id="lastname"
-                          placeholder="Last name"
-                          required
-                          data-testid="input-patient-lastname"
-                        />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="phone">Phone Number *</Label>
-                        <Input
-                          id="phone"
-                          type="tel"
-                          placeholder="98XXX-XXXXX"
-                          required
-                          data-testid="input-phone"
-                        />
-                      </div>
-                    </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email (optional)</Label>
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="your@email.com"
-                        data-testid="input-email"
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="phone"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Phone Number *</FormLabel>
+                              <FormControl>
+                                <Input type="tel" placeholder="98XXX-XXXXX" data-testid="input-phone" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email (optional)</FormLabel>
+                              <FormControl>
+                                <Input type="email" placeholder="your@email.com" data-testid="input-email" {...field} value={field.value ?? ""} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="visitType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Visit Type *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger data-testid="select-trigger-visit-type">
+                                    <SelectValue placeholder="Select visit type" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="new">New Patient</SelectItem>
+                                  <SelectItem value="followup">Follow-up Visit</SelectItem>
+                                  <SelectItem value="cataract">Cataract Consultation</SelectItem>
+                                  <SelectItem value="glaucoma">Glaucoma Check</SelectItem>
+                                  <SelectItem value="diabetic">Diabetic Eye Screening</SelectItem>
+                                  <SelectItem value="paediatric">Paediatric Eye Exam</SelectItem>
+                                  <SelectItem value="general">General Eye Exam</SelectItem>
+                                  <SelectItem value="other">Other</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="preferredDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Preferred Date *</FormLabel>
+                              <FormControl>
+                                <Input type="date" data-testid="input-preferred-date" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={form.control}
+                        name="preferredTime"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Preferred Time</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value ?? ""}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-trigger-time">
+                                  <SelectValue placeholder="Select preferred time" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="morning">Morning (9:00 - 12:00)</SelectItem>
+                                <SelectItem value="afternoon">Afternoon (12:00 - 3:00)</SelectItem>
+                                <SelectItem value="evening">Evening (3:00 - 6:00)</SelectItem>
+                                <SelectItem value="any">Any Time</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
                       />
-                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Visit Type *</Label>
-                        <Select required data-testid="select-visit-type">
-                          <SelectTrigger data-testid="select-trigger-visit-type">
-                            <SelectValue placeholder="Select visit type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="new">New Patient</SelectItem>
-                            <SelectItem value="followup">Follow-up Visit</SelectItem>
-                            <SelectItem value="cataract">Cataract Consultation</SelectItem>
-                            <SelectItem value="glaucoma">Glaucoma Check</SelectItem>
-                            <SelectItem value="diabetic">Diabetic Eye Screening</SelectItem>
-                            <SelectItem value="paediatric">Paediatric Eye Exam</SelectItem>
-                            <SelectItem value="general">General Eye Exam</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="date">Preferred Date *</Label>
-                        <Input
-                          id="date"
-                          type="date"
-                          required
-                          data-testid="input-preferred-date"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Preferred Time</Label>
-                      <Select data-testid="select-time">
-                        <SelectTrigger data-testid="select-trigger-time">
-                          <SelectValue placeholder="Select preferred time" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="morning">Morning (9:00 - 12:00)</SelectItem>
-                          <SelectItem value="afternoon">Afternoon (12:00 - 3:00)</SelectItem>
-                          <SelectItem value="evening">Evening (3:00 - 6:00)</SelectItem>
-                          <SelectItem value="any">Any Time</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="notes">Symptoms / Notes (optional)</Label>
-                      <Textarea
-                        id="notes"
-                        placeholder="Briefly describe your symptoms or reason for visit..."
-                        className="resize-none"
-                        rows={3}
-                        data-testid="textarea-notes"
+                      <FormField
+                        control={form.control}
+                        name="notes"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Symptoms / Notes (optional)</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                placeholder="Briefly describe your symptoms or reason for visit..."
+                                className="resize-none"
+                                rows={3}
+                                data-testid="textarea-notes"
+                                {...field}
+                                value={field.value ?? ""}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
                       />
-                    </div>
 
-                    <Button type="submit" className="w-full" size="lg" data-testid="button-submit-booking">
-                      <CalendarCheck className="w-4 h-4 mr-2" />
-                      Request Appointment
-                    </Button>
+                      <Button
+                        type="submit"
+                        className="w-full"
+                        size="lg"
+                        disabled={mutation.isPending}
+                        data-testid="button-submit-booking"
+                      >
+                        {mutation.isPending ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Submitting...
+                          </>
+                        ) : (
+                          <>
+                            <CalendarCheck className="w-4 h-4 mr-2" />
+                            Request Appointment
+                          </>
+                        )}
+                      </Button>
 
-                    <p className="text-xs text-muted-foreground text-center">
-                      By submitting this form, you agree to be contacted by Singh's Eye Centre
-                      regarding your appointment.
-                    </p>
-                  </form>
+                      <p className="text-xs text-muted-foreground text-center">
+                        By submitting this form, you agree to be contacted by Singh's Eye Centre
+                        regarding your appointment.
+                      </p>
+                    </form>
+                  </Form>
                 </CardContent>
               </Card>
             </div>
