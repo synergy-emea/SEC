@@ -169,11 +169,25 @@ function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t text-center">
-          <p className="text-xs text-muted-foreground">
+        <div className="mt-8 pt-6 border-t">
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
+            <span className="text-xs text-muted-foreground">Admin:</span>
+            <Link href="/admin/reviews">
+              <span className="text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer" data-testid="link-admin-reviews">
+                Manage Reviews
+              </span>
+            </Link>
+            <span className="text-xs text-muted-foreground">|</span>
+            <Link href="/admin/gallery">
+              <span className="text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer" data-testid="link-admin-gallery">
+                Manage Gallery
+              </span>
+            </Link>
+          </div>
+          <p className="text-xs text-muted-foreground text-center">
             &copy; {new Date().getFullYear()} Singh's Eye Centre. All rights reserved.
           </p>
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1 text-center">
             Medical Disclaimer: This website is for informational purposes only and does not constitute medical advice.
           </p>
         </div>
