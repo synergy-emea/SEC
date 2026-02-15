@@ -48,7 +48,8 @@ export const galleryItems = pgTable("gallery_items", {
   treatmentName: text("treatment_name").notNull(),
   caption: text("caption"),
   mediaType: text("media_type").notNull(),
-  objectPath: text("object_path").notNull(),
+  objectPath: text("object_path"),
+  youtubeUrl: text("youtube_url"),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
