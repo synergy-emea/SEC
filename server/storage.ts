@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Review, type InsertReview, reviews, type GalleryItem, type InsertGalleryItem, galleryItems } from "@shared/schema";
+import { type User, type InsertUser, type Review, type InsertReview, reviews, type GalleryItem, type InsertGalleryItem, galleryItems, type Appointment, type InsertAppointment, appointments } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -20,6 +20,9 @@ export interface IStorage {
   getGalleryItem(id: string): Promise<GalleryItem | undefined>;
   updateGalleryItem(id: string, data: Partial<InsertGalleryItem>): Promise<GalleryItem | undefined>;
   deleteGalleryItem(id: string): Promise<void>;
+  createAppointment(appointment: InsertAppointment): Promise<Appointment>;
+  getAllAppointments(): Promise<Appointment[]>;
+  markAppointmentEmailSent(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -113,6 +116,19 @@ export class DatabaseStorage implements IStorage {
 
   async deleteGalleryItem(id: string): Promise<void> {
     await db.delete(galleryItems).where(eq(galleryItems.id, id));
+  }
+
+  async createAppointment(appointment: InsertAppointment): Promise<Appointment> {
+    const [created] = await db.insert(appointments).values(appointment).returning();
+    return created;
+  }
+
+  async getAllAppointments(): Promise<Appointment[]> {
+    return db.select().from(appointments).orderBy(desc(appointments.createdAt));
+  }
+
+  async markAppointmentEmailSent(id: string): Promise<void> {
+    await db.update(appointments).set({ emailSent: true }).where(eq(appointments.id, id));
   }
 }
 
