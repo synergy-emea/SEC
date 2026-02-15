@@ -185,7 +185,7 @@ export default function Services() {
                           <img
                             src={service.image}
                             alt={("imageAlt" in service && service.imageAlt) || service.title}
-                            className="w-full max-w-lg object-contain rounded-md"
+                            className="w-full h-64 md:h-80 object-cover object-top rounded-md"
                             data-testid={`img-service-${service.title.toLowerCase().replace(/\s/g, "-")}`}
                           />
                         </div>
