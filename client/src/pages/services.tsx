@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import SEO from "@/components/seo";
 import cataractSurgeryImg from "@assets/Cataract_Surgery_1771170859482.jpeg";
+import glaucomaSurgeryImg from "@assets/Glaucoma_Management_1771170999548.jpeg";
 import {
   Eye,
   Scan,
@@ -38,6 +39,8 @@ const serviceCategories = [
         whoIsItFor: "Patients with advanced or uncontrolled glaucoma not responding to other treatments.",
         symptoms: ["Gradual loss of peripheral vision", "Eye pain or redness", "Halos around lights"],
         whatToExpect: "Day-care procedure followed by regular monitoring and medication adjustments.",
+        image: glaucomaSurgeryImg,
+        imageAlt: "Patients recovering after glaucoma surgery at Singh's Eye Centre",
       },
     ],
   },
