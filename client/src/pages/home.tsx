@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import SEO from "@/components/seo";
 import doctorPhoto from "@assets/WhatsApp_Image_2026-02-12_at_17.22.44_1770917035433.jpeg";
+import { useQuery } from "@tanstack/react-query";
+import type { Review } from "@shared/schema";
 import {
   Phone,
   MapPin,
@@ -76,6 +78,78 @@ const testimonials = [
     rating: 5,
   },
 ];
+
+function ReviewsSection() {
+  const { data: reviews } = useQuery<Review[]>({
+    queryKey: ["/api/reviews"],
+  });
+
+  const displayReviews = reviews && reviews.length > 0 ? reviews : null;
+  const fallbackTestimonials = testimonials;
+
+  return (
+    <section className="py-16 md:py-20 bg-background" data-testid="section-testimonials">
+      <div className="max-w-7xl mx-auto px-4 md:px-6">
+        <div className="text-center mb-12">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
+            Patient Testimonials
+          </h2>
+          <p className="text-muted-foreground">
+            Hear from our patients about their experience at Singh's Eye Centre.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {displayReviews
+            ? displayReviews.slice(0, 6).map((review) => (
+                <Card key={review.id} data-testid={`card-testimonial-${review.id}`}>
+                  <CardContent className="p-5">
+                    <div className="flex gap-0.5 mb-3">
+                      {Array.from({ length: review.rating }).map((_, j) => (
+                        <Star key={j} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                    </div>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-3 italic">
+                      "{review.reviewText}"
+                    </p>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        {review.title} {review.firstName} {review.lastName}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{review.service}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            : fallbackTestimonials.map((t, i) => (
+                <Card key={i} data-testid={`card-testimonial-${i}`}>
+                  <CardContent className="p-5">
+                    <div className="flex gap-0.5 mb-3">
+                      {Array.from({ length: t.rating }).map((_, j) => (
+                        <Star key={j} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                    </div>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic">
+                      "{t.text}"
+                    </p>
+                    <p className="text-sm font-semibold text-foreground">{t.name}</p>
+                  </CardContent>
+                </Card>
+              ))}
+        </div>
+
+        <div className="text-center mt-8">
+          <Link href="/submit-review">
+            <Button variant="outline" data-testid="button-submit-review-cta">
+              <Star className="w-4 h-4 mr-2" />
+              Share Your Experience
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
@@ -226,36 +300,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 md:py-20 bg-background" data-testid="section-testimonials">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
-              Patient Testimonials
-            </h2>
-            <p className="text-muted-foreground">
-              Hear from our patients about their experience at Singh's Eye Centre.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {testimonials.map((t, i) => (
-              <Card key={i} data-testid={`card-testimonial-${i}`}>
-                <CardContent className="p-5">
-                  <div className="flex gap-0.5 mb-3">
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                    ))}
-                  </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic">
-                    "{t.text}"
-                  </p>
-                  <p className="text-sm font-semibold text-foreground">{t.name}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ReviewsSection />
 
       <section className="py-16 md:py-20 bg-card" data-testid="section-location">
         <div className="max-w-7xl mx-auto px-4 md:px-6">

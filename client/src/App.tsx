@@ -11,6 +11,8 @@ import Services from "@/pages/services";
 import PatientInfo from "@/pages/patient-info";
 import BookAppointment from "@/pages/book-appointment";
 import Contact from "@/pages/contact";
+import SubmitReview from "@/pages/submit-review";
+import AdminReviews from "@/pages/admin-reviews";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -23,6 +25,8 @@ function Router() {
         <Route path="/patient-info" component={PatientInfo} />
         <Route path="/book-appointment" component={BookAppointment} />
         <Route path="/contact" component={Contact} />
+        <Route path="/submit-review" component={SubmitReview} />
+        <Route path="/admin/reviews" component={AdminReviews} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
