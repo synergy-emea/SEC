@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import SEO from "@/components/seo";
 import cataractSurgeryImg from "@assets/Cataract_Surgery_1771170859482.jpeg";
 import glaucomaSurgeryImg from "@assets/Glaucoma_Management_1771170999548.jpeg";
+import comprehensiveEyeImg from "@assets/Comprehensive_eye_1771255151467.jpeg";
 import {
   Eye,
   Scan,
@@ -54,6 +55,8 @@ const serviceCategories = [
         whoIsItFor: "All age groups — recommended annually for adults over 40, or anyone experiencing vision changes.",
         symptoms: ["Routine check-up", "Headaches related to vision", "Difficulty seeing at various distances"],
         whatToExpect: "A thorough, painless examination lasting 30-45 minutes. Dilation drops may be used.",
+        image: comprehensiveEyeImg,
+        imageAlt: "Dr. Amarjit Singh performing a comprehensive eye examination on a patient at Singh's Eye Centre",
       },
       {
         icon: Shield,
