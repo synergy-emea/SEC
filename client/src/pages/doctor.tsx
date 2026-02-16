@@ -143,61 +143,6 @@ export default function Doctor() {
         </div>
       </section>
 
-      <section className="py-16 md:py-20 bg-background" data-testid="section-special-interests">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 text-center">
-            Areas of Expertise
-          </h2>
-          <p className="text-muted-foreground text-center mb-10 max-w-xl mx-auto">
-            Dr. Singh offers specialized care across a wide range of ophthalmic conditions.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {specialInterests.map((item) => (
-              <Card key={item.label} data-testid={`card-expertise-${item.label.substring(0, 10)}`}>
-                <CardContent className="p-5 flex items-center gap-4">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-md bg-accent shrink-0">
-                    <item.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="font-medium text-foreground text-sm">{item.label}</span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 md:py-20 bg-card" data-testid="section-timeline">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 text-center">
-            Education & Experience
-          </h2>
-          <p className="text-muted-foreground text-center mb-10 max-w-xl mx-auto">
-            A career built on rigorous training and dedication to patient care.
-          </p>
-
-          <div className="max-w-2xl mx-auto">
-            <div className="relative">
-              <div className="absolute left-4 top-0 bottom-0 w-px bg-border" />
-
-              <div className="flex flex-col gap-8">
-                {timeline.map((item, i) => (
-                  <div key={i} className="relative pl-12" data-testid={`timeline-item-${i}`}>
-                    <div className="absolute left-2 top-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                      <div className="w-2 h-2 rounded-full bg-primary-foreground" />
-                    </div>
-                    <div className="inline-flex items-center bg-accent rounded-full px-3 py-0.5 mb-2">
-                      <span className="text-xs font-semibold text-primary">{item.year}</span>
-                    </div>
-                    <h3 className="font-semibold text-foreground mb-1">{item.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="py-16 md:py-20 bg-background" data-testid="section-awards">
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="text-center mb-12">
@@ -253,6 +198,61 @@ export default function Doctor() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 md:py-20 bg-card" data-testid="section-special-interests">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 text-center">
+            Areas of Expertise
+          </h2>
+          <p className="text-muted-foreground text-center mb-10 max-w-xl mx-auto">
+            Dr. Singh offers specialized care across a wide range of ophthalmic conditions.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {specialInterests.map((item) => (
+              <Card key={item.label} data-testid={`card-expertise-${item.label.substring(0, 10)}`}>
+                <CardContent className="p-5 flex items-center gap-4">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-md bg-accent shrink-0">
+                    <item.icon className="w-5 h-5 text-primary" />
+                  </div>
+                  <span className="font-medium text-foreground text-sm">{item.label}</span>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 md:py-20 bg-card" data-testid="section-timeline">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 text-center">
+            Education & Experience
+          </h2>
+          <p className="text-muted-foreground text-center mb-10 max-w-xl mx-auto">
+            A career built on rigorous training and dedication to patient care.
+          </p>
+
+          <div className="max-w-2xl mx-auto">
+            <div className="relative">
+              <div className="absolute left-4 top-0 bottom-0 w-px bg-border" />
+
+              <div className="flex flex-col gap-8">
+                {timeline.map((item, i) => (
+                  <div key={i} className="relative pl-12" data-testid={`timeline-item-${i}`}>
+                    <div className="absolute left-2 top-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-primary-foreground" />
+                    </div>
+                    <div className="inline-flex items-center bg-accent rounded-full px-3 py-0.5 mb-2">
+                      <span className="text-xs font-semibold text-primary">{item.year}</span>
+                    </div>
+                    <h3 className="font-semibold text-foreground mb-1">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
