@@ -107,7 +107,7 @@ export default function AdminReviews() {
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <h3 className="font-semibold text-foreground">
-                            {review.title} {review.firstName} {review.lastName}
+                            {review.title} {review.name}
                           </h3>
                           {getStatusBadge(review)}
                         </div>

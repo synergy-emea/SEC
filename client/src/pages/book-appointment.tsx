@@ -39,8 +39,7 @@ import { insertAppointmentSchema } from "@shared/schema";
 
 const bookingFormSchema = insertAppointmentSchema.extend({
   title: z.string().min(1, "Please select a title"),
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
+  name: z.string().min(1, "Name is required"),
   phone: z.string().min(10, "Please enter a valid phone number"),
   visitType: z.string().min(1, "Please select a visit type"),
   preferredDate: z.string().min(1, "Please select a preferred date"),
@@ -56,8 +55,7 @@ export default function BookAppointment() {
     resolver: zodResolver(bookingFormSchema),
     defaultValues: {
       title: "",
-      firstName: "",
-      lastName: "",
+      name: "",
       phone: "",
       email: "",
       visitType: "",
@@ -155,7 +153,7 @@ export default function BookAppointment() {
                 <CardContent className="p-6">
                   <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" data-testid="form-booking">
-                      <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr_1fr] gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] gap-4">
                         <FormField
                           control={form.control}
                           name="title"
@@ -182,25 +180,12 @@ export default function BookAppointment() {
                         />
                         <FormField
                           control={form.control}
-                          name="firstName"
+                          name="name"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>First Name *</FormLabel>
+                              <FormLabel>Name *</FormLabel>
                               <FormControl>
-                                <Input placeholder="First name" data-testid="input-patient-firstname" {...field} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="lastName"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Last Name *</FormLabel>
-                              <FormControl>
-                                <Input placeholder="Last name" data-testid="input-patient-lastname" {...field} />
+                                <Input placeholder="Full name" data-testid="input-patient-name" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>

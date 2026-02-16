@@ -84,7 +84,7 @@ export default function AdminAppointments() {
                       <div className="flex items-center gap-2">
                         <User className="w-4 h-4 text-primary shrink-0" />
                         <span className="font-semibold text-foreground" data-testid={`text-patient-name-${appt.id}`}>
-                          {appt.title} {appt.firstName} {appt.lastName}
+                          {appt.title} {appt.name}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 flex-wrap">

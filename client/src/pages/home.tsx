@@ -114,7 +114,7 @@ function ReviewsSection() {
                     </p>
                     <div>
                       <p className="text-sm font-semibold text-foreground">
-                        {review.title} {review.firstName} {review.lastName}
+                        {review.title} {review.name}
                       </p>
                       <p className="text-xs text-muted-foreground">{review.service}</p>
                     </div>

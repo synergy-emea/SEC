@@ -20,8 +20,7 @@ export type User = typeof users.$inferSelect;
 export const reviews = pgTable("reviews", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
-  firstName: text("first_name").notNull(),
-  lastName: text("last_name").notNull(),
+  name: text("name").notNull(),
   phone: text("phone").notNull(),
   service: text("service").notNull(),
   rating: integer("rating").notNull(),
@@ -65,8 +64,7 @@ export type GalleryItem = typeof galleryItems.$inferSelect;
 export const appointments = pgTable("appointments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: text("title").notNull(),
-  firstName: text("first_name").notNull(),
-  lastName: text("last_name").notNull(),
+  name: text("name").notNull(),
   phone: text("phone").notNull(),
   email: text("email"),
   visitType: text("visit_type").notNull(),

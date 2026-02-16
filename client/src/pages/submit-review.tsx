@@ -22,8 +22,7 @@ export default function SubmitReview() {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [title, setTitle] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [service, setService] = useState("");
   const [dateOfVisit, setDateOfVisit] = useState("");
@@ -35,8 +34,7 @@ export default function SubmitReview() {
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/reviews", {
         title,
-        firstName,
-        lastName,
+        name,
         phone,
         service,
         rating,
@@ -89,8 +87,7 @@ export default function SubmitReview() {
               setSubmitted(false);
               setRating(0);
               setTitle("");
-              setFirstName("");
-              setLastName("");
+              setName("");
               setPhone("");
               setService("");
               setDateOfVisit("");
@@ -131,7 +128,7 @@ export default function SubmitReview() {
           <Card>
             <CardContent className="p-6">
               <form onSubmit={handleSubmit} className="space-y-5" data-testid="form-review">
-                <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr_1fr] gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-[100px_1fr] gap-4">
                   <div className="space-y-2">
                     <Label>Title *</Label>
                     <Select required value={title} onValueChange={setTitle}>
@@ -148,25 +145,14 @@ export default function SubmitReview() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="review-firstname">First Name *</Label>
+                    <Label htmlFor="review-name">Name *</Label>
                     <Input
-                      id="review-firstname"
-                      placeholder="First name"
+                      id="review-name"
+                      placeholder="Full name"
                       required
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      data-testid="input-review-firstname"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="review-lastname">Last Name *</Label>
-                    <Input
-                      id="review-lastname"
-                      placeholder="Last name"
-                      required
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                      data-testid="input-review-lastname"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      data-testid="input-review-name"
                     />
                   </div>
                 </div>
