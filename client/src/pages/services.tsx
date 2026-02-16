@@ -6,6 +6,7 @@ import cataractSurgeryImg from "@assets/Cataract_Surgery_1771170859482.jpeg";
 import glaucomaSurgeryImg from "@assets/Glaucoma_Management_1771170999548.jpeg";
 import comprehensiveEyeImg from "@assets/Comprehensive_eye_1771255151467.jpeg";
 import diabeticEyeImg from "@assets/Diabetic_eye_1771255290466.jpeg";
+import refractionImg from "@assets/Refraction_1771255367980.jpeg";
 import {
   Eye,
   Scan,
@@ -89,6 +90,8 @@ const serviceCategories = [
         whoIsItFor: "Anyone with difficulty seeing clearly at distance or near.",
         symptoms: ["Squinting", "Eye strain", "Headaches after reading", "Difficulty seeing road signs"],
         whatToExpect: "A quick refraction test followed by spectacle prescription. No dilation needed.",
+        image: refractionImg,
+        imageAlt: "Dr. Amarjit Singh performing a refraction test for spectacle prescription at Singh's Eye Centre",
       },
       {
         icon: Baby,
