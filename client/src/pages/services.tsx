@@ -5,6 +5,7 @@ import SEO from "@/components/seo";
 import cataractSurgeryImg from "@assets/Cataract_Surgery_1771170859482.jpeg";
 import glaucomaSurgeryImg from "@assets/Glaucoma_Management_1771170999548.jpeg";
 import comprehensiveEyeImg from "@assets/Comprehensive_eye_1771255151467.jpeg";
+import diabeticEyeImg from "@assets/Diabetic_eye_1771255290466.jpeg";
 import {
   Eye,
   Scan,
@@ -65,6 +66,8 @@ const serviceCategories = [
         whoIsItFor: "All diabetes patients — annual screening is strongly recommended.",
         symptoms: ["Floaters or dark spots", "Blurred vision", "Difficulty with colour perception"],
         whatToExpect: "Dilated fundus examination and possible retinal imaging. Results discussed same day.",
+        image: diabeticEyeImg,
+        imageAlt: "Dr. Amarjit Singh performing a diabetic eye screening examination at Singh's Eye Centre",
       },
       {
         icon: Scan,
