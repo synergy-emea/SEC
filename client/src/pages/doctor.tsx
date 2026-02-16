@@ -2,7 +2,12 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import SEO from "@/components/seo";
+import { useState } from "react";
 import doctorPhoto from "@assets/Doctor_pic_1771170721140.jpeg";
+import indiaBookOfRecordsImg from "@assets/India_book_of_records_1771258062849.png";
+import schoolCampImg from "@assets/School_Camp_Ludhiana_1771258062850.png";
+import newResearchImg from "@assets/New_Research_instrument_1771258062851.jpeg";
+import northZoneAwardImg from "@assets/North_Zone_SICS_Award_-_Amritsar_1771258062851.png";
 import {
   GraduationCap,
   Award,
@@ -12,6 +17,10 @@ import {
   Eye,
   Shield,
   ChevronRight,
+  Trophy,
+  Newspaper,
+  Medal,
+  X,
 } from "lucide-react";
 
 const timeline = [
@@ -46,7 +55,36 @@ const specialInterests = [
   { icon: Award, label: "Refractive Error Correction" },
 ];
 
+const awards = [
+  {
+    image: indiaBookOfRecordsImg,
+    title: "India Book of Records",
+    description: "Recognized for performing the first cataract surgery by Manual Small Incision of 2.8 mm — a pioneering achievement in ophthalmic surgery.",
+    type: "award" as const,
+  },
+  {
+    image: northZoneAwardImg,
+    title: "North Zone SICS Award — Amritsar",
+    description: "Honoured with a prestigious award at the North Zone Ophthalmology Conference for excellence in Small Incision Cataract Surgery (SICS).",
+    type: "award" as const,
+  },
+  {
+    image: newResearchImg,
+    title: "Featured in Media — Pioneering Research",
+    description: "Major newspaper coverage highlighting Dr. Singh's innovation in making cataract surgery 10x more affordable and his self-modified micro-surgical instruments presented at a World Conference.",
+    type: "news" as const,
+  },
+  {
+    image: schoolCampImg,
+    title: "Community Eye Camp — School Screening",
+    description: "News coverage of Dr. Singh conducting free eye screening camps at St. Paul's International School, Mohali — bringing eye care awareness to children and the community.",
+    type: "news" as const,
+  },
+];
+
 export default function Doctor() {
+  const [lightboxImg, setLightboxImg] = useState<{ src: string; alt: string } | null>(null);
+
   return (
     <div>
       <SEO
@@ -159,6 +197,93 @@ export default function Doctor() {
           </div>
         </div>
       </section>
+
+      <section className="py-16 md:py-20 bg-background" data-testid="section-awards">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 bg-accent rounded-full px-3 py-1 mb-4">
+              <Trophy className="w-3.5 h-3.5 text-primary" />
+              <span className="text-xs font-medium text-accent-foreground">Recognition</span>
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
+              Awards & Recognition
+            </h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              Dr. Singh's dedication to innovation and community service has earned national recognition and media coverage.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {awards.map((item, i) => (
+              <Card key={i} data-testid={`card-award-${i}`}>
+                <CardContent className="p-0">
+                  <div
+                    className="relative cursor-pointer overflow-hidden rounded-t-md"
+                    onClick={() => setLightboxImg({ src: item.image, alt: item.title })}
+                    data-testid={`img-award-wrapper-${i}`}
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-64 object-cover object-top transition-transform duration-300 hover:scale-[1.02]"
+                      data-testid={`img-award-${i}`}
+                    />
+                    <div className="absolute top-3 left-3">
+                      {item.type === "award" ? (
+                        <span className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground rounded-full px-2.5 py-1 text-xs font-medium">
+                          <Medal className="w-3 h-3" />
+                          Award
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 bg-foreground text-background rounded-full px-2.5 py-1 text-xs font-medium">
+                          <Newspaper className="w-3 h-3" />
+                          In the News
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-semibold text-foreground mb-2" data-testid={`text-award-title-${i}`}>
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {lightboxImg && (
+        <div
+          className="fixed inset-0 z-[1000] bg-black/85 flex items-center justify-center p-4"
+          onClick={() => setLightboxImg(null)}
+          data-testid="lightbox-award-overlay"
+        >
+          <div
+            className="max-w-4xl w-full max-h-[90vh] flex flex-col relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={lightboxImg.src}
+              alt={lightboxImg.alt}
+              className="w-full max-h-[85vh] object-contain rounded-md"
+              data-testid="lightbox-award-image"
+            />
+            <p className="text-white text-center mt-3 font-medium">{lightboxImg.alt}</p>
+            <button
+              className="absolute top-2 right-2 bg-black/50 rounded-full p-1.5 text-white/80 hover:text-white transition-colors"
+              onClick={() => setLightboxImg(null)}
+              data-testid="button-close-award-lightbox"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <section className="py-12 bg-primary" data-testid="section-doctor-cta">
         <div className="max-w-7xl mx-auto px-4 md:px-6 text-center">
