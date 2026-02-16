@@ -12,10 +12,60 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Star, CheckCircle, Send } from "lucide-react";
+import { Star, CheckCircle, Send, Copy, Check, Share2 } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+
+function ShareBar() {
+  const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
+  const reviewUrl = `${window.location.origin}/submit-review`;
+  const whatsappMessage = `We hope you had a great experience at Singh's Eye Centre! Please share your feedback here: ${reviewUrl}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(reviewUrl);
+      setCopied(true);
+      toast({ title: "Link copied to clipboard" });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Could not copy link", variant: "destructive" });
+    }
+  };
+
+  const handleWhatsApp = () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`, "_blank");
+  };
+
+  return (
+    <div className="flex items-center justify-center gap-2 flex-wrap mt-4" data-testid="share-review-bar">
+      <span className="text-xs text-muted-foreground flex items-center gap-1">
+        <Share2 className="w-3 h-3" />
+        Share this form:
+      </span>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={handleCopy}
+        data-testid="button-copy-review-link-page"
+      >
+        {copied ? <Check className="w-3.5 h-3.5 mr-1.5" /> : <Copy className="w-3.5 h-3.5 mr-1.5" />}
+        {copied ? "Copied" : "Copy Link"}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={handleWhatsApp}
+        data-testid="button-whatsapp-review-link-page"
+      >
+        <SiWhatsapp className="w-3.5 h-3.5 mr-1.5" />
+        WhatsApp
+      </Button>
+    </div>
+  );
+}
 
 export default function SubmitReview() {
   const [submitted, setSubmitted] = useState(false);
@@ -120,6 +170,7 @@ export default function SubmitReview() {
           <p className="text-muted-foreground max-w-xl mx-auto leading-relaxed">
             Your feedback is valuable to us. Please share your experience so we can continue to improve our services.
           </p>
+          <ShareBar />
         </div>
       </section>
 

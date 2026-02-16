@@ -5,6 +5,7 @@ import SEO from "@/components/seo";
 import doctorPhoto from "@assets/WhatsApp_Image_2026-02-12_at_17.22.44_1770917035433.jpeg";
 import { useQuery } from "@tanstack/react-query";
 import type { Review } from "@shared/schema";
+import { useState } from "react";
 import {
   Phone,
   MapPin,
@@ -19,7 +20,12 @@ import {
   Clock,
   ChevronRight,
   Star,
+  Copy,
+  Check,
+  Share2,
 } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
+import { useToast } from "@/hooks/use-toast";
 
 const services = [
   {
@@ -78,6 +84,55 @@ const testimonials = [
     rating: 5,
   },
 ];
+
+function ShareReviewLink() {
+  const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
+  const reviewUrl = `${window.location.origin}/submit-review`;
+  const whatsappMessage = `We hope you had a great experience at Singh's Eye Centre! Please share your feedback here: ${reviewUrl}`;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(reviewUrl);
+      setCopied(true);
+      toast({ title: "Link copied to clipboard" });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: "Could not copy link", variant: "destructive" });
+    }
+  };
+
+  const handleWhatsApp = () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(whatsappMessage)}`, "_blank");
+  };
+
+  return (
+    <div className="flex items-center justify-center gap-2 flex-wrap" data-testid="share-review-link">
+      <span className="text-xs text-muted-foreground flex items-center gap-1">
+        <Share2 className="w-3 h-3" />
+        Send this form to a patient:
+      </span>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={handleCopy}
+        data-testid="button-copy-review-link"
+      >
+        {copied ? <Check className="w-3.5 h-3.5 mr-1.5" /> : <Copy className="w-3.5 h-3.5 mr-1.5" />}
+        {copied ? "Copied" : "Copy Link"}
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={handleWhatsApp}
+        data-testid="button-whatsapp-review-link"
+      >
+        <SiWhatsapp className="w-3.5 h-3.5 mr-1.5" />
+        WhatsApp
+      </Button>
+    </div>
+  );
+}
 
 function ReviewsSection() {
   const { data: reviews } = useQuery<Review[]>({
@@ -138,13 +193,14 @@ function ReviewsSection() {
               ))}
         </div>
 
-        <div className="text-center mt-8">
+        <div className="text-center mt-8 space-y-4">
           <Link href="/submit-review">
             <Button variant="outline" data-testid="button-submit-review-cta">
               <Star className="w-4 h-4 mr-2" />
               Share Your Experience
             </Button>
           </Link>
+          <ShareReviewLink />
         </div>
       </div>
     </section>
